@@ -1,10 +1,17 @@
 package com.wiremit.transfers;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Column;
+import java.math.BigDecimal;
 import java.math.BigDecimal;
 import java.time.Instant;
 
@@ -15,27 +22,46 @@ public class Transfer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String customerUsername;
-    private Long recipientId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "recipient_id", nullable = false)
+    private Recipient recipient;
+
+    @Column(name = "amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal amountUsd;
+
+    @Column(name = "fee", nullable = false, precision = 12, scale = 2)
     private BigDecimal feeUsd;
+
+    @Column(name = "total", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalUsd;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private TransferStatus status;
+
+    @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
     protected Transfer() {
     }
 
     public Transfer(
-            String customerUsername,
-            Long recipientId,
+
+            Customer customer,
+            Recipient recipient,
             BigDecimal amountUsd,
             BigDecimal feeUsd,
             BigDecimal totalUsd) {
-        this.customerUsername = customerUsername;
-        this.recipientId = recipientId;
+        this.customer = customer;
+        this.recipient = recipient;
         this.amountUsd = amountUsd;
         this.feeUsd = feeUsd;
         this.totalUsd = totalUsd;
+        this.status = TransferStatus.PENDING;
         this.createdAt = Instant.now();
     }
 
@@ -43,8 +69,8 @@ public class Transfer {
         return id;
     }
 
-    public Long getRecipientId() {
-        return recipientId;
+    public Recipient getRecipient() {
+        return recipient;
     }
 
     public BigDecimal getAmountUsd() {
@@ -61,5 +87,9 @@ public class Transfer {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public TransferStatus getStatus() {
+        return status;
     }
 }

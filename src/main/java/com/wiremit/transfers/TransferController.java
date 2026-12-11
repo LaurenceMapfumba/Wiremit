@@ -52,7 +52,7 @@ public class TransferController {
                 authentication.getName(), request.recipientId(), request.amountUsd());
         return new TransferResponse(
                 transfer.getId(),
-                transfer.getRecipientId(),
+                transfer.getRecipient().getId(),
                 transfer.getAmountUsd(),
                 transfer.getFeeUsd(),
                 transfer.getTotalUsd(),

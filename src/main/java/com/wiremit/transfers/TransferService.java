@@ -13,30 +13,36 @@ public class TransferService {
     private static final BigDecimal MINIMUM_FEE = new BigDecimal("2.00");
     private static final BigDecimal FEE_RATE = new BigDecimal("0.03");
 
+    private final CustomerRepository customerRepository;
     private final RecipientRepository recipientRepository;
     private final TransferRepository transferRepository;
 
     public TransferService(
+            CustomerRepository customerRepository,
             RecipientRepository recipientRepository,
             TransferRepository transferRepository) {
+        this.customerRepository = customerRepository;
         this.recipientRepository = recipientRepository;
         this.transferRepository = transferRepository;
     }
 
     @Transactional
     public Recipient createRecipient(String username, String displayName, String destinationRef) {
-        return recipientRepository.save(new Recipient(username, displayName, destinationRef));
+        Customer customer = findCustomer(username);
+        return recipientRepository.save(new Recipient(customer, displayName, destinationRef));
     }
 
     @Transactional(readOnly = true)
     public List<Recipient> listRecipients(String username) {
-        return recipientRepository.findAllByCustomerUsername(username);
+        findCustomer(username);
+        return recipientRepository.findAllByCustomer_Username(username);
     }
 
     @Transactional
     public Transfer createTransfer(String username, Long recipientId, BigDecimal amountUsd) {
+        Customer customer = findCustomer(username);
         Recipient recipient = recipientRepository
-                .findByIdAndCustomerUsername(recipientId, username)
+                .findByIdAndCustomer_Username(recipientId, username)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Saved recipient not found"));
 
@@ -46,6 +52,12 @@ public class TransferService {
         BigDecimal total = amountUsd.add(fee).setScale(2, RoundingMode.UNNECESSARY);
 
         return transferRepository.save(new Transfer(
-                username, recipient.getId(), amountUsd, fee, total));
+                customer, recipient, amountUsd, fee, total));
     }
+
+    private Customer findCustomer(String username) {
+        return customerRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.FORBIDDEN, "Authenticated customer is not registered"));
+        }
 }

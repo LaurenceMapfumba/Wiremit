@@ -1,0 +1,15 @@
+com/wiremit/transfers/TransferService.class
+com/wiremit/transfers/TransferController.class
+com/wiremit/transfers/Recipient.class
+com/wiremit/transfers/TransferRepository.class
+com/wiremit/transfers/Customer.class
+com/wiremit/transfers/TransferController$CreateRecipientRequest.class
+com/wiremit/transfers/CustomerRepository.class
+com/wiremit/transfers/TransferStatus.class
+com/wiremit/transfers/TransferController$RecipientResponse.class
+com/wiremit/transfers/SecurityConfig.class
+com/wiremit/transfers/TransferController$TransferResponse.class
+com/wiremit/transfers/TransferController$CreateTransferRequest.class
+com/wiremit/transfers/TransfersApplication.class
+com/wiremit/transfers/RecipientRepository.class
+com/wiremit/transfers/Transfer.class

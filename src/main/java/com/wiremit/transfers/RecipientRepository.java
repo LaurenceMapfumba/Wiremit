@@ -5,7 +5,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface RecipientRepository extends JpaRepository<Recipient, Long> {
-    List<Recipient> findAllByCustomerUsername(String customerUsername);
+    List<Recipient> findAllByCustomer_Username(String username);
 
-    Optional<Recipient> findByIdAndCustomerUsername(Long id, String customerUsername);
+    Optional<Recipient> findByIdAndCustomer_Username(Long id, String username);
 }
