@@ -1,40 +1,33 @@
-A simple service for wiremit transfers where customers can send money in USD to recipients they have saved.
+# Wiremit
 
-## Transfer API
+Wiremit contains a Spring Boot API and a React frontend:
 
-The root-level transfer endpoints are admin-only because they accept an explicit
-customer ID. `GET /health` is public and checks PostgreSQL connectivity.
+- [`Backend/`](./Backend/) — API, PostgreSQL schema, tests, and Docker build.
+- [`Frontend/wiremit/`](./Frontend/wiremit/) — customer and admin web application.
 
-- `POST /transfers` — create a pending transfer (`customerId`, `recipientId`, `amount`)
-- `GET /transfers/{id}` — get one transfer
-- `PATCH /transfers/{id}/cancel` — cancel a pending transfer
-- `GET /customers/{id}/transfers?status=PENDING` — list newest-first, optionally filtered
+## Run locally
 
-Transfer amounts must be from 10.00 through 1000.00 USD with at most two decimal places.
-Invalid request values return HTTP 400; cancellation of a non-pending transfer returns
-HTTP 409.
+1. Configure `Backend/.env` with PostgreSQL, customer API, and admin API
+   credentials, and a generated `DATA_ENCRYPTION_KEY` (see
+   [`Backend/README.md`](./Backend/README.md)). The file is Git-ignored; see
+   [`Backend/.env.example`](./Backend/.env.example).
+2. Start PostgreSQL and launch the backend:
 
-## Docker / CI
+   ```bash
+   cd Backend
+   mvn spring-boot:run
+   ```
 
-Build the image from the repository root. The multi-stage build runs Maven `verify`
-before copying the executable jar and schema into a small JRE runtime image:
+3. In another terminal, launch the frontend:
 
-```bash
-docker build -t wiremit-transfers:local .
-```
+   ```bash
+   cd Frontend/wiremit
+   npm install
+   npm run dev
+   ```
 
-For local use, start PostgreSQL on a Docker network reachable by the API, then run:
+4. Open the Vite URL printed in the terminal. The development server proxies API
+   requests to `http://localhost:8080`. Sign in with the customer or admin API
+   credentials configured in `Backend/.env`.
 
-```bash
-docker run --rm --name wiremit-transfers \
-  --env-file .env \
-  -p 8080:8080 \
-  wiremit-transfers:local
-```
-
-Set `DATABASE_URL` in `.env` to a hostname reachable from the container (for example
-the PostgreSQL service/container name on a shared Docker network); `localhost` inside
-the API container refers to that container, not the host. In CI/CD, provide database
-and API passwords as protected environment/secrets and pass them as container
-environment variables instead of copying `.env` into the image. The container runs as
-an unprivileged user and its health check calls `GET /health`.
+The backend API and container instructions are in [`Backend/README.md`](./Backend/README.md).
