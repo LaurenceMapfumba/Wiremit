@@ -1,33 +1,87 @@
 # Wiremit
 
-Wiremit contains a Spring Boot API and a React frontend:
+Wiremit is a money-transfer application with a Spring Boot REST API and a small
+React frontend for exercising the API.
 
-- [`Backend/`](./Backend/) — API, PostgreSQL schema, tests, and Docker build.
-- [`Frontend/wiremit/`](./Frontend/wiremit/) — customer and admin web application.
+## Project focus
+
+My main focus on this project was the backend API, because backend development
+is where I am strongest and where I feel most confident demonstrating my
+skillset. The project gave me an opportunity to apply Java and Spring Boot to
+REST API design, request validation, business rules, persistence, authentication,
+and PostgreSQL integration. The React frontend is a supporting interface for
+trying the customer and admin workflows; the backend is the primary showcase.
+
+## Requirements
+
+- Java 17 or newer
+- Maven 3.6.3 or newer
+- PostgreSQL 16 or newer (the project has been tested with PostgreSQL 16)
+- Node.js 22.12 or newer and npm (to run the frontend; Vite 8 requires a
+  compatible modern Node.js runtime)
+- OpenSSL (to generate the local data-encryption key)
+
+The backend and database can be run without the frontend. Docker is optional;
+it is only needed if you want to build and run the backend container.
 
 ## Run locally
 
-1. Configure `Backend/.env` with PostgreSQL, customer API, and admin API
-   credentials, and a generated `DATA_ENCRYPTION_KEY` (see
-   [`Backend/README.md`](./Backend/README.md)). The file is Git-ignored; see
-   [`Backend/.env.example`](./Backend/.env.example).
-2. Start PostgreSQL and launch the backend:
+### 1. Configure PostgreSQL
 
-   ```bash
-   cd Backend
-   mvn spring-boot:run
-   ```
+Create a PostgreSQL role and database, or use an existing database:
 
-3. In another terminal, launch the frontend:
+```sql
+CREATE USER wiremit WITH PASSWORD 'choose-a-local-password';
+CREATE DATABASE wiremit OWNER wiremit;
+```
 
-   ```bash
-   cd Frontend/wiremit
-   npm install
-   npm run dev
-   ```
+Use the same database username and password in the backend environment file.
+If the role or database already exists, keep using those rather than creating
+duplicates.
 
-4. Open the Vite URL printed in the terminal. The development server proxies API
-   requests to `http://localhost:8080`. Sign in with the customer or admin API
-   credentials configured in `Backend/.env`.
+### 2. Configure and run the backend
 
-The backend API and container instructions are in [`Backend/README.md`](./Backend/README.md).
+```bash
+cd Backend
+cp .env.example .env
+```
+
+Edit `.env` and set `DATABASE_USERNAME`, `DATABASE_PASSWORD`,
+`WIREMIT_PASSWORD`, and `WIREMIT_ADMIN_PASSWORD`. Generate a 32-byte
+`DATA_ENCRYPTION_KEY` and save it in `.env`:
+
+```bash
+sed -i "s|^DATA_ENCRYPTION_KEY=.*|DATA_ENCRYPTION_KEY=$(openssl rand -base64 32)|" .env
+```
+
+Keep the encryption key backed up securely and unchanged for this database.
+The `.env` file is Git-ignored and must not be committed.
+
+Start the API from the `Backend/` directory:
+
+```bash
+mvn spring-boot:run
+```
+
+The backend initializes the schema, migrates existing customer and recipient
+names and destination references to encrypted storage, and creates demo data
+when the database is empty. The API listens on `http://localhost:8080`.
+Interactive API documentation is available at
+[`http://localhost:8080/swagger-ui.html`](http://localhost:8080/swagger-ui.html).
+
+### 3. Run the frontend (optional)
+
+In another terminal:
+
+```bash
+cd Frontend/wiremit
+npm install
+npm run dev
+```
+
+Open the Vite URL printed in the terminal. The development server proxies API
+requests to `http://localhost:8080`. Sign in with the customer or admin API
+credentials configured in `Backend/.env`.
+
+See [`Backend/README.md`](./Backend/README.md) for backend details, API behavior,
+security notes, and Docker instructions.
