@@ -89,25 +89,37 @@ HTTP 409.
 
 ## Docker / CI
 
-Build the image from this directory. The multi-stage build runs Maven `verify`
-before copying the executable jar and schema into a small JRE runtime image:
+Docker Compose v2 starts PostgreSQL and the API together. Configure `.env` as
+described above, then run from this directory:
 
 ```bash
-docker build -t wiremit-transfers:local .
+docker compose up --build -d
 ```
 
-For local use, start PostgreSQL on a Docker network reachable by the API, then run:
+Check service status and follow API logs:
 
 ```bash
-docker run --rm --name wiremit-transfers \
-  --env-file .env \
-  -p 8080:8080 \
-  wiremit-transfers:local
+docker compose ps
+docker compose logs -f api
 ```
 
-Set `DATABASE_URL` in `.env` to a hostname reachable by the container (for
-example, the PostgreSQL service/container name on a shared Docker network);
-`localhost` inside the API container refers to that container, not the host. In
-CI/CD, provide database, API, and encryption secrets as protected environment
-secrets instead of copying `.env` into the image. The container runs as an
-unprivileged user and its health check calls `GET /health`.
+The API is available at `http://localhost:8080`; Compose points it to the
+PostgreSQL service by its internal hostname. PostgreSQL data is persisted in the
+`postgres_data` named volume. Stop the services without deleting the data with:
+
+```bash
+docker compose down
+```
+
+Only remove the database volume if you explicitly want to delete its stored
+data:
+
+```bash
+docker compose down --volumes
+```
+
+The multi-stage Dockerfile runs Maven `verify`, then copies the executable jar
+and schema into a small JRE runtime image. The container runs as an unprivileged
+user and has a health check that calls `GET /health`. In CI/CD, provide
+database, API, and encryption secrets as protected environment secrets rather
+than committing or baking `.env` into the image.

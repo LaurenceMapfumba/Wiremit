@@ -20,6 +20,8 @@ trying the customer and admin workflows; the backend is the primary showcase.
 - Node.js 22.12 or newer and npm (to run the frontend; Vite 8 requires a
   compatible modern Node.js runtime)
 - OpenSSL (to generate the local data-encryption key)
+- Docker Engine with Docker Compose v2 (optional alternative for running the
+  backend and PostgreSQL together)
 
 The backend and database can be run without the frontend. Docker is optional;
 it is only needed if you want to build and run the backend container.
@@ -68,6 +70,16 @@ names and destination references to encrypted storage, and creates demo data
 when the database is empty. The API listens on `http://localhost:8080`.
 Interactive API documentation is available at
 [`http://localhost:8080/swagger-ui.html`](http://localhost:8080/swagger-ui.html).
+
+Alternatively, run PostgreSQL and the backend together with Docker Compose from
+the `Backend/` directory:
+
+```bash
+cd Backend
+cp .env.example .env
+# Set the passwords and generate DATA_ENCRYPTION_KEY as described above.
+docker compose up --build -d
+```
 
 ### 3. Run the frontend (optional)
 
