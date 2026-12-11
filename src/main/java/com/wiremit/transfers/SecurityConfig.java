@@ -16,7 +16,16 @@ import org.springframework.util.StringUtils;
 
 @Configuration
 public class SecurityConfig {
-    @Bean
+    @BeanEndpointWhat it should do
+GET /healthReturns {"status": "ok"}, and an error if the database can't be reached.
+POST /transfersBody: customerId, recipientId, amount. Checks that the customer exists, the
+recipient belongs to that customer, and the amount is between 10 and 1,000.
+Calculates the fee and total, saves the transfer as PENDING, and returns it with
+status 201. Returns 400 with a clear message for invalid input.
+GET /transfers/{id}Returns one transfer, or 404 if it doesn't exist.
+PATCH /transfers/{id}/cancelCancels a PENDING transfer. Returns 409 if the transfer is not PENDING.
+GET /customers/{id}/transfersLists a customer's transfers, newest first. Supports an optional ?status= filter.
+Write automated tests for at least two endpoints, including one test for invalid input.
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
