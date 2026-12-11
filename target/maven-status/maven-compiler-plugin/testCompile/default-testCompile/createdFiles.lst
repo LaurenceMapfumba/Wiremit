@@ -1,1 +1,5 @@
 com/wiremit/transfers/TransferFeeCalculatorTest.class
+com/wiremit/transfers/TransferEndpointsControllerTest$StubTransferService.class
+com/wiremit/transfers/TransferEndpointsControllerTest$2.class
+com/wiremit/transfers/TransferEndpointsControllerTest$1.class
+com/wiremit/transfers/TransferEndpointsControllerTest.class

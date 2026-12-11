@@ -69,6 +69,10 @@ public class Transfer {
         return id;
     }
 
+    public Customer getCustomer() {
+        return customer;
+    }
+
     public Recipient getRecipient() {
         return recipient;
     }
@@ -91,5 +95,12 @@ public class Transfer {
 
     public TransferStatus getStatus() {
         return status;
+    }
+
+    public void cancel() {
+        if (status != TransferStatus.PENDING) {
+            throw new IllegalStateException("Only pending transfers can be cancelled");
+        }
+        status = TransferStatus.CANCELLED;
     }
 }

@@ -3,6 +3,7 @@ package com.wiremit.transfers;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,10 +77,51 @@ public class TransferService {
         return createTransfer(customer, recipient, amountUsd);
     }
 
+    @Transactional
+    public Transfer createTransferRequest(
+            Long customerId, Long recipientId, BigDecimal amountUsd) {
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Customer does not exist"));
+        Recipient recipient = recipientRepository
+                .findByIdAndCustomer_Id(recipientId, customerId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Recipient does not belong to this customer"));
+        return createTransfer(customer, recipient, amountUsd);
+    }
+
     @Transactional(readOnly = true)
     public List<Transfer> listTransfers(Long customerId) {
         findCustomer(customerId);
-        return transferRepository.findAllByCustomer_Id(customerId);
+        return transferRepository.findAllByCustomer_IdOrderByCreatedAtDesc(customerId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Transfer> listTransfers(Long customerId, TransferStatus status) {
+        findCustomer(customerId);
+        if (status == null) {
+            return transferRepository.findAllByCustomer_IdOrderByCreatedAtDesc(customerId);
+        }
+        return transferRepository.findAllByCustomer_IdAndStatusOrderByCreatedAtDesc(
+                customerId, status);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Transfer> findTransfer(Long transferId) {
+        return transferRepository.findById(transferId);
+    }
+
+    @Transactional
+    public Transfer cancelTransfer(Long transferId) {
+        Transfer transfer = transferRepository.findByIdForUpdate(transferId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Transfer not found"));
+        if (transfer.getStatus() != TransferStatus.PENDING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Only pending transfers can be cancelled");
+        }
+        transfer.cancel();
+        return transferRepository.save(transfer);
     }
 
     private Transfer createTransfer(

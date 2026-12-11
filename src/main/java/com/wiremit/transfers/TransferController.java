@@ -113,11 +113,13 @@ public class TransferController {
 
     public record TransferResponse(
             Long id,
+            Long customerId,
             Long recipientId,
             BigDecimal amountUsd,
             BigDecimal feeUsd,
             BigDecimal totalUsd,
             String currency,
+            TransferStatus status,
             Instant createdAt) {
     }
 
@@ -129,11 +131,13 @@ public class TransferController {
     private static TransferResponse toTransferResponse(Transfer transfer) {
         return new TransferResponse(
                 transfer.getId(),
+                transfer.getCustomer().getId(),
                 transfer.getRecipient().getId(),
                 transfer.getAmountUsd(),
                 transfer.getFeeUsd(),
                 transfer.getTotalUsd(),
                 "USD",
+                transfer.getStatus(),
                 transfer.getCreatedAt());
     }
 }
