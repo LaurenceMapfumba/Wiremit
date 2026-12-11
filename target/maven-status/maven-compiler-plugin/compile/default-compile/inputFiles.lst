@@ -1,10 +1,12 @@
 /home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/Customer.java
 /home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/CustomerRepository.java
+/home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/OpenApiConfig.java
 /home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/Recipient.java
 /home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/RecipientRepository.java
 /home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/SecurityConfig.java
 /home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/Transfer.java
 /home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/TransferController.java
+/home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/TransferFeeCalculator.java
 /home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/TransferRepository.java
 /home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/TransferService.java
 /home/user/Documents/Me/Wiremit/src/main/java/com/wiremit/transfers/TransferStatus.java

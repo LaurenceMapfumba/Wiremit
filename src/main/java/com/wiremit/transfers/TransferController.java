@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.List;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,8 +40,7 @@ public class TransferController {
     @GetMapping("/recipients")
     public List<RecipientResponse> listRecipients(Authentication authentication) {
         return transferService.listRecipients(authentication.getName()).stream()
-                .map(recipient -> new RecipientResponse(
-                        recipient.getId(), recipient.getDisplayName(), recipient.getDestinationRef()))
+                .map(TransferController::toRecipientResponse)
                 .toList();
     }
 
@@ -50,14 +50,45 @@ public class TransferController {
             Authentication authentication) {
         Transfer transfer = transferService.createTransfer(
                 authentication.getName(), request.recipientId(), request.amountUsd());
-        return new TransferResponse(
-                transfer.getId(),
-                transfer.getRecipient().getId(),
-                transfer.getAmountUsd(),
-                transfer.getFeeUsd(),
-                transfer.getTotalUsd(),
-                "USD",
-                transfer.getCreatedAt());
+        return toTransferResponse(transfer);
+    }
+
+    @GetMapping("/admin/customers")
+    public List<CustomerResponse> listCustomers() {
+        return transferService.listCustomers().stream()
+                .map(customer -> new CustomerResponse(
+                        customer.getId(), customer.getUsername(), customer.getDisplayName()))
+                .toList();
+    }
+
+    @GetMapping("/admin/customers/{customerId}/recipients")
+    public List<RecipientResponse> listCustomerRecipients(@PathVariable Long customerId) {
+        return transferService.listRecipients(customerId).stream()
+                .map(TransferController::toRecipientResponse)
+                .toList();
+    }
+
+    @PostMapping("/admin/customers/{customerId}/recipients")
+    public RecipientResponse createCustomerRecipient(
+            @PathVariable Long customerId,
+            @Valid @RequestBody CreateRecipientRequest request) {
+        return toRecipientResponse(transferService.createRecipient(
+                customerId, request.displayName(), request.destinationRef()));
+    }
+
+    @GetMapping("/admin/customers/{customerId}/transfers")
+    public List<TransferResponse> listCustomerTransfers(@PathVariable Long customerId) {
+        return transferService.listTransfers(customerId).stream()
+                .map(TransferController::toTransferResponse)
+                .toList();
+    }
+
+    @PostMapping("/admin/customers/{customerId}/transfers")
+    public TransferResponse createCustomerTransfer(
+            @PathVariable Long customerId,
+            @Valid @RequestBody CreateTransferRequest request) {
+        return toTransferResponse(transferService.createTransfer(
+                customerId, request.recipientId(), request.amountUsd()));
     }
 
     public record CreateRecipientRequest(
@@ -77,6 +108,9 @@ public class TransferController {
     public record RecipientResponse(Long id, String displayName, String destinationRef) {
     }
 
+    public record CustomerResponse(Long id, String username, String displayName) {
+    }
+
     public record TransferResponse(
             Long id,
             Long recipientId,
@@ -85,5 +119,21 @@ public class TransferController {
             BigDecimal totalUsd,
             String currency,
             Instant createdAt) {
+    }
+
+    private static RecipientResponse toRecipientResponse(Recipient recipient) {
+        return new RecipientResponse(
+                recipient.getId(), recipient.getDisplayName(), recipient.getDestinationRef());
+    }
+
+    private static TransferResponse toTransferResponse(Transfer transfer) {
+        return new TransferResponse(
+                transfer.getId(),
+                transfer.getRecipient().getId(),
+                transfer.getAmountUsd(),
+                transfer.getFeeUsd(),
+                transfer.getTotalUsd(),
+                "USD",
+                transfer.getCreatedAt());
     }
 }
